@@ -1,0 +1,147 @@
+/* Static is the resting state. Motion never gates reading or interaction. */
+[data-action="motion"] {position:relative}
+[data-action="motion"][aria-pressed="false"]::after {
+  content:"";position:absolute;width:24px;height:1.5px;background:currentColor;
+  transform:rotate(45deg);box-shadow:0 1px 0 var(--paper)
+}
+.flight {display:none}
+@media (min-width:961px) and (max-width:1360px) {
+  .tools {gap:12px}
+  .tools kbd {display:none}
+}
+@media (min-width:961px) and (max-width:1190px) {
+  .search-trigger span {display:none}
+  .header-inner {grid-template-columns:auto 1fr auto}
+  #nav {justify-self:center}
+}
+@media (max-width:370px) {
+  .tools {gap:6px}
+  .tools .search-trigger {padding:5px}
+  .brand {font-size:27px;gap:6px}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  :root {--settle:cubic-bezier(.2,.72,.21,1)}
+  @keyframes lift {
+    from {opacity:.22;transform:translateY(10px)}
+  }
+  @keyframes ink-in {from {opacity:0}}
+  @keyframes rule-in {from {transform:scaleX(0)}}
+  @keyframes stamp {
+    0% {opacity:0;scale:1.55;rotate:-8deg}
+    68% {opacity:1;scale:.93;rotate:1deg}
+    100% {scale:1;rotate:0deg}
+  }
+  @keyframes brush-title {
+    from {clip-path:polygon(-12% -20%,-5% -20%,-9% 25%,-4% 46%,-7% 78%,-10% 120%,-12% 120%)}
+    to {clip-path:polygon(-12% -20%,118% -20%,114% 25%,119% 46%,116% 78%,113% 120%,-12% 120%)}
+  }
+  @keyframes plate-in {
+    from {opacity:.28;transform:translateX(var(--turn)) scale(.976)}
+  }
+  @keyframes seal-ring {
+    from {opacity:.8;transform:scale(.9)}
+    to {opacity:0;transform:scale(1.85)}
+  }
+  @keyframes find-north {
+    from {opacity:.3;transform:rotate(-28deg) scale(.9)}
+    75% {transform:rotate(2deg)}
+  }
+  @keyframes underline {from {background-size:0% 100%}}
+  @keyframes open-page {from {opacity:0;transform:translateY(10px) scale(.985)}}
+
+  /* 图鉴题字与落印 */
+  .atlas {--turn:4%}
+  .atlas.backward {--turn:-4%}
+  .eyebrow::before {transform-origin:left;animation:rule-in .38s var(--settle)}
+  .title-line h1 {animation:brush-title .46s var(--settle)}
+  .title-line .seal {animation:stamp .3s .25s var(--settle) backwards}
+  .copy .roman {animation:ink-in .38s .06s backwards}
+  .copy blockquote {animation:lift .42s .09s var(--settle) backwards}
+  .painting:not([aria-busy]) .picture img {animation:plate-in .57s var(--settle)}
+  .thumbnails [aria-current]::after {animation:ink-in .32s}
+  #nav.changed [aria-current]::before {animation:rule-in .34s var(--settle)}
+  .masthead:has(#nav.changed) + main .page-title h1 {animation:brush-title .42s var(--settle)}
+  [data-action="theme"] svg {animation:find-north .35s var(--settle)}
+  dialog[open] {animation:open-page .22s var(--settle)}
+  dialog[open]::backdrop {animation:ink-in .2s ease-out}
+
+  /* 朱线沿行程绘出。退回上一站时逆向收回。 */
+  .path-guide ~ .path-ink {transition:stroke-dashoffset .38s ease-in-out var(--delay,0ms)}
+  .pin[aria-current] .pin-head {position:relative;animation:stamp .32s var(--settle)}
+  .pin[aria-current] .pin-head::after {
+    content:"";position:absolute;inset:0;border:1px solid var(--seal);border-radius:50%;
+    opacity:0;pointer-events:none;animation:seal-ring .76s .12s ease-out
+  }
+  .pin[aria-current] .pin-label {animation:ink-in .23s}
+  .stop-notes,.evidence,.examples,.source-text,.essay {animation:lift .32s var(--settle)}
+  .dial {animation:find-north .8s var(--settle)}
+  .pole {animation:stamp .36s .21s var(--settle) backwards}
+  .direction {animation:ink-in .45s .08s backwards}
+
+  /* The painted graph lines extend from their shared origin. Hit areas stay still. */
+  .unfold .ray path:first-of-type {
+    transform-origin:50% 49.2%;animation:extend-ray .4s calc(var(--order) * 26ms) var(--settle) backwards
+  }
+  @keyframes extend-ray {from {transform:scale(0)}}
+  .unfold .ray :is(text,rect),.unfold .point:not(:last-child) {
+    animation:ink-in .3s calc(95ms + var(--order) * 26ms) backwards
+  }
+  .unfold .point .ring {transform-box:fill-box;transform-origin:center;animation:extend-ray .4s var(--settle)}
+  .source-text mark {
+    background:linear-gradient(color-mix(in srgb,var(--red) 14%,transparent) 0 0) left / 100% 100% no-repeat;
+    animation:underline .62s ease-out
+  }
+  .draw-bars .bar-track i {transform-origin:left;animation:rule-in .52s var(--settle)}
+  .draw-bars .matrix {animation:ink-in .35s}
+  @media (max-width:600px) {
+    .unfold .ray path:first-of-type {transform-origin:50% 48.4%}
+  }
+
+  /* 远雁只在桌面图鉴上方的留白中飞过一次。 */
+  @media (min-width:721px) {
+    .flight {
+      display:block;position:absolute;pointer-events:none;top:10%;left:51%;
+      width:clamp(72px,7vw,114px);height:auto;opacity:0;color:var(--sub);
+      animation:flight 4.8s linear
+    }
+    .flight g:first-child {--wing-delay:-.25s}
+    .flight g:last-child {--wing-delay:-.48s}
+    .near-wing,.far-wing {animation:wingbeat 1.05s var(--wing-delay,0s) ease-in-out 5}
+    .far-wing {animation-direction:reverse;opacity:.72}
+    @keyframes wingbeat {
+      0%,44%,100% {transform:scaleY(.76)}
+      17% {transform:scaleY(-.51)}
+      62% {transform:scaleY(.98)}
+    }
+    @keyframes flight {
+      0% {transform:translate(0,22%)}
+      16% {opacity:.56}
+      50% {transform:translate(-8vw,-18%)}
+      75% {opacity:.46}
+      100% {transform:translate(-16vw,-38%);opacity:0}
+    }
+  }
+
+  @media (hover:hover) and (pointer:fine) {
+    .thumbnails img,.catalog-results img,.link .icon,.rail .round .icon,.picture img {
+      transition:transform .34s var(--settle)
+    }
+    .thumbnails a:hover img,.catalog-results a:hover img {transform:scale(1.07)}
+    .picture:hover img {transform:scale(1.022)}
+    .link:hover .icon,.rail [data-action="next"]:hover .icon {transform:translateX(3px)}
+    .rail [data-action="previous"]:hover .icon {transform:translateX(-3px)}
+    #nav a:not([aria-current])::before {
+      content:"";position:absolute;bottom:-1px;inset-inline:1px;height:1px;
+      background:var(--red);transform:scaleX(0);transition:transform .24s var(--settle)
+    }
+    #nav a:not([aria-current]):hover::before {transform:scaleX(1)}
+  }
+}
+
+/* The site switch also stops animations already playing. System settings take priority. */
+.still *,.still *::before,.still *::after,.still dialog::backdrop {animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce) {
+  [data-action="motion"] {display:none}
+  *,*::before,*::after {transition:none!important}
+}

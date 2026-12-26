@@ -1,0 +1,289 @@
+/* 山海舆图 */
+.map-page {
+  --jade:#104e46;
+  --seal:#aa311b;
+  --gold:#9a6633;
+  --ivory:#fff4d9;
+}
+.map-page .page-title {min-height:94px;margin-bottom:16px}
+.map-tools,.map-step,.range-picker,.map-caption,.stop-links,.stop-links a,.ritual-link,.station-row {
+  display:flex;align-items:center
+}
+.map-tools {margin-bottom:15px;gap:24px;color:var(--green)}
+.map-tools button:disabled,.map-caption button:disabled {opacity:.42;cursor:default;color:inherit}
+.range-picker {position:relative;isolation:isolate}
+.range-picker svg {position:absolute;pointer-events:none}
+.range-picker svg:first-child {width:31px;left:0}
+.range-picker .icon {right:0;transform:rotate(90deg);width:19px}
+.range-picker select {
+  cursor:pointer;appearance:none;padding:2px 28px 2px 42px;
+  color:var(--ink);letter-spacing:2px;font-weight:600
+}
+.stations {font-size:17px;letter-spacing:1px}
+.stations::before {content:"";height:20px;width:1px;margin-right:14px;background:var(--line)}
+.map-step {margin-left:auto;gap:24px}
+.map-step button {gap:5px;font-size:18px;letter-spacing:1px;min-height:40px}
+.map-step .icon {width:19px}
+.map-progress {color:var(--muted);font:19px var(--number);white-space:nowrap;word-spacing:3px}
+.map-progress b {color:var(--red);font-size:22px}
+.station-row {padding:12px 0;gap:16px;border-bottom:1px solid var(--line)}
+.station-row span {color:var(--tea);font:19px var(--number)}
+.station-row[aria-current] {color:var(--red);font-weight:bold}
+.station-row small {margin-left:auto;letter-spacing:0}
+.station-dialog .dialog-body {padding-top:6px}
+
+/* The two scroll ends stay fixed while the itinerary moves over the landscape. */
+.scroll-frame {
+  position:relative;isolation:isolate;margin:0 5px;
+  color:var(--jade);background-color:#f6e8ca;
+  border-block:1px solid #a17b48;
+  box-shadow:0 4px 10px #58390917,0 10px 30px #5839090a;
+}
+.scroll-frame::before,.scroll-frame::after {
+  content:"";width:12px;position:absolute;top:-6px;bottom:-6px;z-index:3;
+  background:
+    linear-gradient(to bottom,#392819 0 1%,#c49656 1% 1.5%,transparent 1.5% 98.5%,#c49656 98.5% 99%,#392819 99%),
+    linear-gradient(90deg,#634023,#966639 20%,#c7a76c 40%,#926136 65%,#54361d);
+  box-shadow:0 1px 3px #38291459;border-radius:2px;
+  pointer-events:none
+}
+.scroll-frame::before {left:-6px}
+.scroll-frame::after {right:-6px}
+.scroll-map {overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#996a36 #ebdfc4}
+.scroll-map:focus-visible {outline:2px solid var(--red);outline-offset:4px}
+.map-paper {
+  position:relative;user-select:none;
+  width:max(100%,100% * var(--scale),var(--length) * var(--scale));
+  height:calc(clamp(340px,30vw,500px) * (.6 + .4 * var(--scale)));
+}
+.scroll-map.pannable {cursor:grab}
+.scroll-map.dragging,.scroll-map.dragging * {cursor:grabbing}
+.itinerary,.compass::before {
+  position:absolute;inset:0;pointer-events:none;width:100%;height:100%
+}
+.map-landscape {
+  position:sticky;left:0;max-width:100%;height:100%;pointer-events:none;
+  background:url('../images/shanhai/maps/mountains.webp') center / 100% 100% no-repeat
+}
+.itinerary path {vector-effect:non-scaling-stroke;stroke-linecap:round}
+.path-paper,.path-ink {fill:none}
+.path-paper {stroke:var(--ivory);stroke-width:6;opacity:.92}
+.path-guide,.path-ink {stroke:var(--jade);stroke-width:2.7;stroke-dasharray:7 6}
+.path-ink.visited {stroke:var(--seal);stroke-dasharray:none;stroke-width:3}
+/* Normalized overlays draw or retract above a stationary dotted itinerary. */
+.path-guide ~ .path-ink {stroke:var(--seal);stroke-dasharray:1 1;stroke-dashoffset:1;stroke-width:3}
+.path-guide ~ .path-ink.visited {stroke-dashoffset:0}
+
+/* Keep the names as live text so resizing the scroll won't shrink them. */
+.pin {
+  position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);
+  display:grid;place-items:center;line-height:1.4;
+  color:var(--jade);border-radius:50%;--thread:40px;
+}
+.pin.visited,.pin:is([aria-current],:hover,:focus-visible) {color:var(--seal)}
+.pin-head {
+  width:21px;height:21px;display:grid;place-items:center;
+  background:var(--ivory);border-radius:50%;border:2px solid;
+  box-shadow:0 0 0 2px #fff3d8cb,0 2px 5px #35280944;
+  transition:transform .18s
+}
+.pin-head::before {content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pin-head svg {display:none}
+.pin:not([aria-current]):is(:hover,:focus-visible) .pin-head {transform:scale(1.28)}
+.pin[aria-current] .pin-head {
+  background:var(--seal);width:40px;height:40px;color:var(--ivory);border:2px solid;
+  box-shadow:0 0 0 2px var(--seal),0 0 0 6px #fff4d9ba,0 0 0 7px #a84229ad,0 3px 10px #3f190e66
+}
+.pin[aria-current] .pin-head::before {content:none}
+.pin[aria-current] svg {display:block;width:27px}
+.pin-label {
+  position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;
+  display:grid;justify-items:center;gap:1px;padding:3px 9px;
+  color:var(--jade);background:#fff4dfec;
+  border-block:1px solid #a67d4caa;box-shadow:0 2px 9px #48210e1a
+}
+.pin-label strong {font-size:20px;letter-spacing:1px;font-weight:650}
+.pin-label span {font-size:16px;color:#65502f}
+.pin-label::before {
+  content:"";position:absolute;left:50%;width:1px;height:calc(var(--thread) - 10px);
+  background:currentColor;box-shadow:0 0 2px #fff7db
+}
+.above .pin-label {bottom:calc(50% + var(--thread))}
+.below .pin-label {top:calc(50% + var(--thread))}
+.above .pin-label::before {top:100%}
+.below .pin-label::before {bottom:100%}
+.pin:is(:hover,:focus-visible) .pin-label {color:var(--seal);background:#fff8e7;border-color:var(--seal)}
+.pin[aria-current] .pin-label {
+  background:var(--seal);color:#fff8e9;border-color:#78230f;
+  outline:1px solid #f9db9899;outline-offset:-4px;padding:6px 14px
+}
+.pin[aria-current] .pin-label span {color:#fff0cf}
+.pin[aria-current] .pin-label::before {height:calc(var(--thread) - 21px);background:var(--seal)}
+
+/* A cached pre-scroll map.js draws SVG labels instead of HTML. Give those
+   shapes explicit paint so the browser's default black fill cannot hide text. */
+.map-paper > svg:not(.itinerary) {
+  display:block;background:url('../images/shanhai/maps/mountains.webp') center / 100% 100% no-repeat
+}
+.map-paper svg .pin {position:static;display:inline;transform:none;text-anchor:middle}
+.map-paper svg .leader {stroke:currentColor;fill:none}
+.map-paper svg .pin rect,.map-paper svg .pin-ring {fill:var(--ivory);stroke:currentColor}
+.map-paper svg .pin-ring {stroke-width:2}
+.map-paper svg .pin-dot,.map-paper svg .pin text {fill:currentColor;font-size:19px;font-weight:600}
+.map-paper svg .pin .pin-dir {font-size:16px;paint-order:stroke;stroke:var(--ivory);stroke-width:4;stroke-linejoin:round}
+.map-paper svg .pin[aria-current] rect {fill:var(--seal)}
+.map-paper svg .pin[aria-current] text:not(.pin-dir) {fill:var(--ivory)}
+
+.map-caption {margin:13px 0 20px;gap:2px}
+.map-caption small {margin-right:auto}
+.pan-hint,.map-page:has(.pannable) .map-order {display:none}
+.map-page:has(.pannable) .pan-hint {display:inline}
+.map-caption small i {font-style:normal}
+.map-caption small i::before {content:" · "}
+.map-caption button {width:36px;height:36px;font:22px var(--number);color:var(--green)}
+.map-caption button:hover:not(:disabled) {background:var(--wash);color:var(--red)}
+.map-caption .locate {font-size:18px;margin-right:10px}
+.map-caption [data-size="0"] {font-size:18px;width:60px;border-inline:1px solid var(--line)}
+.map-caption>.icon {margin-right:10px;color:var(--green)}
+.stop-notes {display:grid;grid-template-columns:1.15fr 1fr;gap:6%;border-top:1px solid var(--line);padding:26px 0}
+.stop-notes h2 {font-size:34px;margin:8px 0;letter-spacing:3px}
+.stop-notes blockquote {font-size:22px;line-height:1.9;color:var(--sub)}
+.stop-notes .actions {margin-top:14px}
+.stop-notes>div+div {border-left:1px solid var(--line);padding-left:10%}
+.stop-notes h3 {font-size:19px;letter-spacing:2px;color:var(--green);margin:4px 0 14px}
+.stop-links {gap:12px 24px;flex-wrap:wrap}
+.stop-links a {gap:8px}
+.stop-links .mini {width:62px;height:62px;object-fit:cover;border-radius:50%;border:1px solid var(--line)}
+.ritual-link {gap:8px;color:var(--red);padding-top:15px;border-top:1px solid var(--line);margin-top:18px}
+
+/* 海经方位索引 */
+.compass {
+  --dial:clamp(288px,24vw,382px);
+  display:grid;grid-template-columns:1fr var(--dial) 1fr;grid-template-rows:1fr var(--dial) 1fr;
+  align-items:center;justify-items:center;isolation:isolate;
+  position:relative;overflow:hidden;padding:12px 0;
+}
+.compass::before {content:"";background:url('../images/shanhai/maps/sea.webp') center / 100% 100% no-repeat;z-index:-2}
+.dial {grid-area:2/2;width:100%;color:var(--gold);z-index:-1;filter:drop-shadow(0 1px 2px #fcf0cf)}
+.direction {
+  display:grid;position:relative;text-align:center;align-items:center;
+  font-size:20px;line-height:1.6;font-weight:600;
+}
+.direction::before {
+  content:"";position:absolute;inset:-4px -8px;z-index:-1;border-radius:25%;
+  background:#fff4decf;box-shadow:0 0 22px 15px #fff4debc;filter:blur(5px)
+}
+.direction h2 {color:var(--seal);font:42px/1.14 var(--brush)}
+.direction a {padding:5px 8px;white-space:nowrap;letter-spacing:1px}
+.direction a:hover {color:var(--seal);text-decoration:underline;text-underline-offset:5px}
+.direction small {margin-left:12px;color:#6a502d;letter-spacing:0;font-weight:400}
+.dir-0,.dir-2 {grid-column:1/-1;grid-template-columns:repeat(3,auto);column-gap:1.2vw}
+.dir-0 {grid-row:1}
+.dir-2 {grid-row:3}
+.dir-0 h2,.dir-2 h2 {grid-column:1/-1}
+.dir-1 {grid-area:2/3;justify-self:start;margin-left:clamp(28px,5vw,112px)}
+.dir-3 {grid-area:2/1;justify-self:end;margin-right:clamp(28px,5vw,112px)}
+.pole {
+  grid-area:2/2;display:grid;place-items:center;width:33%;aspect-ratio:1;
+  font-size:clamp(20px,1.65vw,28px);font-weight:600;letter-spacing:2px;
+  color:#fff2d1;background:var(--seal);border-radius:50%;
+  box-shadow:0 0 0 2px #fcebc1,0 0 0 3px var(--seal),0 3px 8px #75401166;
+}
+.pole:hover {background:var(--jade);color:#fff2d1}
+
+/* 月下山水 */
+.night .scroll-frame {background:#102e2d}
+.night .map-landscape {filter:brightness(.64) saturate(.92);opacity:.94}
+.night .compass::before {filter:brightness(.74);opacity:.89}
+.night .compass::after {
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(ellipse 45% 90%,#072e2de8 10%,#0f322fbd 54%,transparent)
+}
+.night .pin-label {background:#132f2bf5;color:#f7efd8;border-color:#b3ac81}
+.night .pin-label span {color:#e6d3ab}
+.night .pin:not([aria-current]):is(:hover,:focus-visible) .pin-label {background:#20483e;color:#fff}
+.night .pin[aria-current] .pin-label {background:#8e2e1a}
+.night .direction {color:#fff1d1;text-shadow:0 1px 4px #14231d}
+.night .direction::before {background:#102e2d38;box-shadow:0 0 24px 15px #102e2d45}
+.night .direction small {color:#ebd8b3}
+.night .direction h2,.night .direction a:hover {color:#ffa181}
+.night .dial {color:#e8bf88;filter:none}
+
+@media (max-width:960px) {
+  .map-page .page-title {padding:12px 0;gap:8px 20px}
+  .map-page .tabs {gap:16px;flex-wrap:nowrap}
+  .map-tools,.map-step {gap:12px}
+  .stations::before {margin-right:4px}
+  .direction small {display:none}
+  .dir-1 {margin-left:3vw}
+  .dir-3 {margin-right:3vw}
+  .stop-notes {gap:4%}
+  .stop-notes>div+div {padding-left:6%}
+}
+@media (max-width:780px) {
+  .map-page .tabs {width:100%;justify-content:space-between;gap:4px}
+  .map-page .tabs a {font-size:17px;letter-spacing:0}
+  .map-caption .map-distance {display:none}
+  .stop-notes {grid-template-columns:100%;gap:22px;padding:16px 0}
+  .stop-notes blockquote {font-size:20px}
+  .stop-notes>div+div {border-left:0;border-top:1px solid var(--line);padding:18px 0 0}
+  .compass {--dial:clamp(206px,39vw,268px);padding:36px 0;row-gap:18px}
+  .pole {font-size:18px;letter-spacing:0}
+  .direction {font-size:18px}
+  .direction h2 {font-size:36px}
+  .direction a {padding:6px}
+  .direction::before {inset:0;box-shadow:0 0 16px 10px #fff4dedb}
+}
+@media (max-width:660px) {
+  .map-step button span {display:none}
+  .map-step {gap:6px}
+  .map-step button {width:34px}
+  .map-tools {gap:10px}
+  .range-picker select {font-size:17px;letter-spacing:1px;padding-left:0;padding-right:21px}
+  .range-picker svg:first-child,.stations::before {display:none}
+  .map-progress {font-size:17px;word-spacing:0}
+  .map-progress b {font-size:19px}
+  .stations {font-size:16px;gap:4px;letter-spacing:0}
+  .map-caption button {width:32px}
+  .map-caption [data-size="0"] {width:50px;font-size:16px}
+  .map-caption small {font-size:15px;letter-spacing:0}
+  .map-caption .locate {margin-right:4px}
+  .map-caption {margin-bottom:11px}
+}
+@media (max-width:520px) {
+  .map-page .page-title {margin-bottom:8px}
+  .map-page .tabs a {font-size:clamp(15px,4.4vw,17px)}
+  .map-tools {margin-bottom:10px}
+  .map-step {gap:0}
+  .map-paper {width:calc(var(--length) * max(.8, .93 * var(--scale)))}
+  .map-caption small {line-height:1.5}
+  .map-caption small i {display:block}
+  .map-caption small i::before {content:none}
+  .compass {--dial:clamp(110px,38vw,192px);row-gap:16px;grid-template-rows:1fr auto 1fr;padding:80px 0 112px}
+  .compass::before {background-image:url('../images/shanhai/maps/sea-portrait.webp')}
+  .night .compass::after {background:linear-gradient(transparent,#0b322ed9 23% 73%,transparent)}
+  .direction {font-size:17px}
+  .direction a {padding:7px 4px;letter-spacing:0}
+  .dir-1,.dir-3 {margin:0;justify-self:center}
+  .pole {font-size:17px;width:62px}
+  .direction::before {content:none}
+  .station-row {gap:9px;font-size:17px}
+  .station-row .icon {display:none}
+  .station-row small {font-size:15px;text-align:right}
+}
+@media (max-width:390px) {
+  .map-tools {gap:6px}
+  .stations .icon {display:none}
+  .map-step button {width:29px}
+  .map-step .icon {width:16px}
+  .map-progress {font-size:16px}
+}
+@media (max-width:350px) {
+  .range-picker select {font-size:16px;letter-spacing:0;padding-right:17px}
+  .range-picker .icon {width:15px}
+  .map-page .tabs a {font-size:15px}
+  .map-step button {width:26px}
+  .map-caption .locate {margin-right:0}
+  .map-caption button {width:30px}
+  .map-caption [data-size="0"] {width:46px}
+}

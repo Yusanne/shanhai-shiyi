@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山海拾遗 · 立项汇报 · 水墨翻页</title>
+<style>
+:root{
+  --bg:#141a17; --bg2:#0e1310;
+  --paper:#ede4d3; --body:#d6cdba; --dim:#a29a87;
+  --red:#e0563a; --red-deep:#b03018;
+  --blue:#74a9cf; --green:#77b390; --gold:#d9a415; --gold-l:#e6c377;
+  --line:rgba(237,228,211,.16); --panel:rgba(237,228,211,.055);
+  --ink-border:#4a3b26;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg2)}
+body{font-family:"Noto Serif CJK SC","Songti SC","STSong",serif;color:var(--body);}
+#veil{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(116,169,207,.10), transparent 55%),
+    radial-gradient(90% 70% at 85% 110%, rgba(119,179,144,.08), transparent 60%),
+    radial-gradient(70% 60% at 8% 100%, rgba(224,86,58,.06), transparent 55%),
+    var(--bg);}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.05' filter='url(%23n)'/%3E%3C/svg%3E");}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;
+  margin:-360px 0 0 -640px;transform-origin:center;z-index:2;perspective:1700px;}
+.page{position:absolute;inset:0;padding:50px 86px 80px;visibility:hidden;opacity:0;
+  display:flex;flex-direction:column;}
+.page.on{visibility:visible;opacity:1;animation:turn .55s cubic-bezier(.25,.75,.3,1);}
+@keyframes turn{
+  0%{opacity:0;transform:rotateY(-9deg) translateX(70px)}
+  100%{opacity:1;transform:none}
+}
+/* 入场小动画（借鉴旧版 a-pop） */
+.page .pop{opacity:0}
+.page.on .pop{animation:popIn .55s cubic-bezier(.2,.7,.3,1.15) forwards;animation-delay:var(--d,0s);}
+@keyframes popIn{
+  0%{opacity:0;transform:scale(.86) translateY(12px)}
+  70%{opacity:1;transform:scale(1.02) translateY(0)}
+  100%{opacity:1;transform:none}
+}
+.kicker{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;
+  font-family:"Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:5px;color:var(--gold);}
+.kicker::before{content:"";width:30px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
+.seal-tag{font-size:12.5px;letter-spacing:3px;color:#f6ecd9;background:var(--red-deep);
+  padding:3px 10px 4px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(246,236,217,.4);}
+h1.display{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+  font-size:80px;font-weight:400;letter-spacing:18px;color:var(--paper);
+  margin:26px 0 14px;text-shadow:0 0 34px rgba(237,228,211,.14);}
+h2.title{font-family:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+  font-size:38px;font-weight:400;letter-spacing:4px;line-height:1.35;
+  color:var(--paper);margin:14px 0 8px;}
+h2.title em{font-style:normal;color:var(--red);}
+.lede{font-size:17.5px;letter-spacing:1.5px;line-height:2;color:var(--body);max-width:54em}
+.note{margin-top:auto;padding-top:16px;font-size:14.5px;letter-spacing:1px;line-height:1.9;color:var(--body);
+  border-top:1px solid var(--line);}
+.note b{color:var(--red);font-weight:400}
+.seal{display:inline-flex;align-items:center;justify-content:center;text-align:center;
+  background:var(--red-deep);color:#f4ead7;border-radius:7px;
+  box-shadow:0 0 0 2px rgba(244,234,215,.9) inset, 0 4px 14px rgba(176,48,24,.35);
+  font-family:"Kaiti SC","KaiTi",serif;font-size:19px;letter-spacing:3px;line-height:1.35;
+  padding:9px 9px;transform:rotate(-5deg);}
+.card{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);
+  border-radius:10px;padding:19px 21px;}
+.card h3{font-family:"Kaiti SC","KaiTi",serif;font-size:22px;font-weight:400;
+  letter-spacing:3px;color:var(--paper);margin-bottom:8px;}
+.card p{font-size:14.5px;line-height:1.9;letter-spacing:.4px;color:var(--body);}
+.card .tag{display:inline-block;font:11px/1 system-ui,sans-serif;letter-spacing:3px;
+  color:var(--blue);border:1px solid var(--blue);border-radius:999px;padding:4px 11px 3px;margin-bottom:10px;}
+.card.g{border-left-color:var(--green)} .card.g .tag{color:var(--green);border-color:var(--green)}
+.card.r{border-left-color:var(--red)}  .card.r .tag{color:var(--red);border-color:var(--red)}
+.card.y{border-left-color:var(--gold)} .card.y .tag{color:var(--gold);border-color:var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border-radius:999px;
+  border:1px solid var(--ink-border);color:var(--gold-l);font-size:14px;letter-spacing:1.5px;
+  background:rgba(255,255,255,.02);}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;}
+.grow{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;}
+.mtn{position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;opacity:.9;}
+/* HUD */
+#hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;
+  display:flex;align-items:center;gap:14px;
+  background:rgba(14,19,16,.82);border:1px solid rgba(237,228,211,.28);border-radius:999px;
+  padding:9px 20px;box-shadow:0 6px 22px rgba(0,0,0,.5);}
+#hud button{font:22px/1 "Kaiti SC","KaiTi",serif;width:42px;height:34px;border-radius:8px;
+  border:1px solid rgba(237,228,211,.3);background:transparent;color:var(--paper);cursor:pointer;}
+#hud button:hover{background:var(--red-deep);border-color:var(--red-deep);}
+#pt{font-family:"Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:3px;color:var(--paper);min-width:8em;text-align:center;}
+#pn{font:12px/1 system-ui,sans-serif;letter-spacing:2px;color:var(--body);min-width:56px;text-align:center;}
+#tip{position:fixed;top:16px;right:24px;z-index:9;font:11.5px/1.9 system-ui,sans-serif;
+  letter-spacing:2px;color:var(--body);text-align:right;}
+#tip b{color:var(--gold);font-weight:400}
+.corner-tl{position:fixed;top:18px;left:20px;z-index:9;background:var(--red-deep);color:#f4ead7;
+  writing-mode:vertical-rl;font-family:"Kaiti SC","KaiTi",serif;font-size:14px;letter-spacing:5px;
+  padding:11px 7px;border-radius:4px;transform:rotate(-4deg);box-shadow:2px 3px 10px rgba(0,0,0,.4);}
+/* P1 封面徽章行 */
+.badges{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+/* P2 猜题 */
+.quiz{display:flex;gap:26px;margin:6px 0 22px}
+.quiz .opt{flex:1;text-align:center;padding:26px 8px 20px;position:relative}
+.quiz .zi{font-family:"Kaiti SC","KaiTi",serif;font-size:48px;letter-spacing:8px;color:var(--paper)}
+.quiz .abc{position:absolute;left:15px;top:13px;font:16px/1 system-ui,sans-serif;width:34px;height:34px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(237,228,211,.1);color:var(--paper);border:1px solid var(--line);}
+.quiz .hint{display:block;margin-top:9px;font-size:13.5px;letter-spacing:1px;color:var(--gold-l)}
+.quiz .src{display:block;margin-top:5px;font-size:13px;letter-spacing:.5px;color:var(--dim)}
+.quizwrap.revealed .opt.right{outline:3px solid var(--red);outline-offset:5px}
+.quizwrap.revealed .opt:not(.right){opacity:.3;filter:grayscale(.6)}
+.stamp{display:none;margin:0 0 18px;align-items:center;gap:18px}
+.quizwrap.revealed .stamp{display:flex}
+.stamp .line{font-size:18px;letter-spacing:1px;line-height:1.9;color:var(--paper)}
+.stamp .line small{display:block;font-size:13.5px;color:var(--dim);margin-top:4px}
+.funfact{margin-top:14px;font-size:13.5px;letter-spacing:.5px;color:var(--dim)}
+.funfact b{color:var(--blue);font-weight:400}
+.btn{display:inline-flex;align-items:center;gap:12px;font-family:"Kaiti SC","KaiTi",serif;
+  font-size:18px;letter-spacing:3px;color:#f4ead7;text-decoration:none;cursor:pointer;
+  background:var(--red-deep);border:1px solid rgba(244,234,215,.35);border-radius:10px;
+  padding:11px 24px;box-shadow:0 6px 18px rgba(176,48,24,.3);}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--paper);box-shadow:none;font-size:15px}
+.btn small{font:11.5px/1 system-ui,sans-serif;letter-spacing:1px;opacity:.85}
+/* P3 简介 */
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:6px}
+.deli{display:flex;gap:13px;margin-top:22px;flex-wrap:wrap}
+.deli div{flex:1;min-width:300px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:13px 17px;font-size:14.5px;letter-spacing:1px;line-height:1.8;color:var(--body);}
+.deli b{display:block;font-family:"Kaiti SC","KaiTi",serif;font-weight:400;font-size:16px;
+  color:var(--gold);letter-spacing:2px;margin-bottom:3px;}
+.deli i{font-style:normal;color:var(--red);font-family:"Kaiti SC","KaiTi",serif;margin-right:8px}
+/* P4 真站 */
+/* P5 查询 */
+.qwrap{display:grid;grid-template-columns:430px 1fr;gap:30px;margin-top:6px;flex:1;min-height:0}
+.qpanel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;
+  display:flex;flex-direction:column;gap:12px}
+.qpanel h4{font-family:"Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:4px;color:var(--gold);font-weight:400}
+.q-btn{font-family:inherit;font-size:15.5px;letter-spacing:.5px;text-align:left;cursor:pointer;
+  color:var(--paper);background:rgba(237,228,211,.05);border:1px solid var(--line);border-radius:9px;
+  padding:11px 14px;line-height:1.5;}
+.q-btn:hover{border-color:var(--gold)}
+.q-btn.hot{border-color:var(--red);background:rgba(224,86,58,.08)}
+.q-btn .q-tag{display:block;font:11px/1.6 system-ui,sans-serif;letter-spacing:2px;color:var(--dim);margin-top:3px}
+.q-btn.ghostb{color:var(--dim)}
+.q-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px}
+.q-legend span{font-size:12px;letter-spacing:1px;color:var(--dim);display:inline-flex;align-items:center;gap:6px}
+.q-legend i{width:14px;height:0;border-top:2px solid var(--green)}
+.q-legend i.d{border-top-style:dashed}
+.abox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px 30px;
+  display:flex;flex-direction:column;justify-content:center}
+.abox .a-k{font:11px/1 system-ui,sans-serif;letter-spacing:4px;color:var(--dim);margin-bottom:14px}
+.abox .a-t{font-family:"Kaiti SC","KaiTi",serif;font-size:21px;letter-spacing:1.5px;line-height:2;color:var(--paper)}
+.abox .a-t b{color:var(--red);font-weight:400}
+.abox .a-t small{display:block;font-size:14px;color:var(--dim);margin-top:12px;letter-spacing:1px}
+/* P6 特色边 */
+.quote{font-family:"Kaiti SC","KaiTi",serif;font-size:21px;letter-spacing:2px;line-height:1.8;
+  color:var(--paper);margin:2px 0 9px;}
+.who2{font-size:13px;letter-spacing:1px;color:var(--dim)}
+.why{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;line-height:1.8;color:var(--body)}
+.also{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px}
+.also span{border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:12px;color:var(--gold-l)}
+/* P7 甘特 */
+.gantt{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:22px 28px 16px;position:relative}
+.row{display:flex;align-items:center;gap:16px;margin:16px 0}
+.lb{width:130px;font-family:"Kaiti SC","KaiTi",serif;font-size:18px;letter-spacing:2px;color:var(--paper);text-align:right}
+.track{position:relative;flex:1;height:34px;background:rgba(237,228,211,.06);border:1px solid var(--line);border-radius:7px}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:5px;display:flex;align-items:center;
+  padding:0 12px;font-size:12.5px;letter-spacing:.5px;color:#10150f;white-space:nowrap;overflow:hidden}
+.b-blue{background:var(--blue)} .b-green{background:var(--green)} .b-red{background:var(--red)}
+.b2{opacity:.5;color:#e9e2d2 !important}
+.flag{position:absolute;top:-8px;bottom:-4px;width:0;border-left:2px dashed var(--red)}
+.flag i{position:absolute;top:-14px;left:-46px;width:92px;text-align:center;font-style:normal;
+  font-family:"Kaiti SC","KaiTi",serif;font-size:14px;letter-spacing:2px;color:#f4ead7;
+  background:var(--red-deep);border-radius:5px;padding:3px 0;}
+/* P8 任务分工（移植旧版抽卡风） */
+.job-row{display:flex;gap:22px;flex:1;min-height:0;margin-top:14px}
+.job-card{flex:1;border-radius:12px;padding:18px 18px 15px;position:relative;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(172deg,#1d1710,#131009);border:1px solid var(--ink-border);
+  box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.j-top{display:flex;align-items:center;gap:12px}
+.j-icon{width:54px;height:54px;border-radius:12px;flex:none;
+  background:radial-gradient(circle at 40% 35%,#2a2115,#151009);border:1px solid var(--ink-border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Kaiti SC","KaiTi",serif;font-size:29px;color:var(--gold-l);}
+.job-card h3{font-family:"Kaiti SC","KaiTi",serif;font-size:21px;font-weight:400;letter-spacing:2px;color:var(--paper);}
+.job-card h3 small{display:block;font:10.5px/1.8 system-ui,sans-serif;letter-spacing:2.5px;color:var(--dim);}
+.j-rarity{position:absolute;top:12px;right:12px;font-family:"Kaiti SC","KaiTi",serif;font-size:13.5px;
+  color:#f6ecd9;background:linear-gradient(140deg,var(--gold),#b8892a);padding:2px 9px;border-radius:4px;
+  box-shadow:0 3px 9px rgba(0,0,0,.4);}
+.j-rarity.sr{background:linear-gradient(140deg,#3e7c8f,#5d93a8)}
+.j-duty{font-size:13px;line-height:1.72;color:var(--body);flex:1}
+.j-duty b{color:var(--gold-l);font-weight:400}
+.j-meta{display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--ink-border);padding-top:9px}
+.j-meta span{font-size:12.5px;color:var(--dim);letter-spacing:.5px}
+.j-meta b{color:var(--gold-l);font-weight:400}
+.gain-strip{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px;flex-wrap:wrap}
+.gain-strip .cap{font-family:"Kaiti SC","KaiTi",serif;font-size:16px;letter-spacing:3px;color:var(--gold);}
+/* P9 红线 */
+.rules .rrow{display:flex;align-items:baseline;gap:18px;padding:11px 4px;border-bottom:1px dashed var(--line);
+  font-size:19px;letter-spacing:2px;color:var(--paper)}
+.rules .rrow:last-child{border-bottom:none}
+.no{font-family:"Kaiti SC","KaiTi",serif;font-size:25px;color:#f4ead7;background:var(--red-deep);
+  border-radius:6px;min-width:44px;text-align:center;padding:1px 0;flex:none;transform:rotate(-3deg)}
+.rules small{font-size:13.5px;color:var(--body);letter-spacing:.5px;margin-left:auto;flex:none}
+/* P10 造兽 */
+.mixline{display:flex;flex-wrap:wrap;align-items:center;gap:9px;font-size:21px;letter-spacing:1px;
+  color:var(--paper);margin:4px 0 6px}
+.slot{display:inline-flex;flex-wrap:wrap;gap:5px;border:1px dashed rgba(217,164,21,.55);border-radius:11px;
+  padding:5px 7px;background:rgba(237,228,211,.04)}
+.slot button{font-family:inherit;font-size:15px;letter-spacing:1px;cursor:pointer;color:var(--body);
+  background:transparent;border:1px solid transparent;border-radius:999px;padding:3px 11px}
+.slot button:hover{color:var(--paper)}
+.slot button.on{border-color:var(--red);color:var(--red);background:rgba(224,86,58,.1)}
+.mixname{font-family:inherit;font-size:21px;color:var(--red);background:transparent;border:none;
+  border-bottom:2px solid var(--red);width:120px;text-align:center;padding:2px 4px;letter-spacing:2px}
+.mixout{margin-top:20px;border-left:3px solid var(--red);padding:4px 0 4px 24px}
+.sentence{font-family:"Kaiti SC","KaiTi",serif;font-size:30px;letter-spacing:3px;line-height:1.85;color:var(--paper)}
+.sentence em{font-style:normal;color:var(--red);border-bottom:2px solid rgba(224,86,58,.45);padding:0 2px}
+.srcrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.srcrow span{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;
+  letter-spacing:.5px;color:var(--body);background:var(--panel)}
+.mixbtns{display:flex;gap:12px;margin-top:16px}
+.mixbtns button{font-family:"Kaiti SC","KaiTi",serif;font-size:15px;letter-spacing:2px;cursor:pointer;
+  color:#f4ead7;background:var(--red-deep);border:1px solid rgba(244,234,215,.3);border-radius:999px;
+  padding:8px 20px}
+.mixbtns button.ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}
+.mixbtns button:active{transform:translateY(1px)}
+/* P11 收尾 */
+.end{align-items:center;text-align:center}
+.end .big{font-family:"Kaiti SC","KaiTi",serif;font-size:80px;letter-spacing:20px;color:var(--paper);
+  text-shadow:0 0 40px rgba(237,228,211,.16);margin-top:14px}
+.gets{display:flex;gap:20px;margin-top:38px}
+.gets div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 22px;
+  font-size:14.5px;letter-spacing:1.5px;line-height:1.8;color:var(--body)}
+.gets b{display:block;font-family:"Kaiti SC","KaiTi",serif;font-weight:400;font-size:14px;
+  letter-spacing:3px;color:var(--blue);margin-bottom:5px}
+.end .fin{display:flex;align-items:center;gap:18px;margin-top:38px;justify-content:center}
+.end .fin small{font-size:13.5px;letter-spacing:2px;color:var(--dim)}
+.end .notion{margin-top:22px;font-size:15.5px;letter-spacing:1.5px;color:var(--gold-l)}
+</style>
+</head>
+<body>
+<div id="veil"></div><div id="grain"></div>
+<span class="corner-tl">山海拾遗</span>
+<div id="tip">← → 或 滚轮 翻页 · <b>F</b> 全屏</div>
+
+<div id="stage">
+
+  <!-- 1 封面 -->
+  <section class="page on" data-title="封面">
+    <svg class="mtn" viewBox="0 0 1280 150" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="0,150 170,52 320,128 500,30 680,132 860,60 1040,138 1180,84 1280,120 1280,150" fill="#74a9cf" opacity=".13"/>
+      <polygon points="0,150 220,92 420,146 640,72 880,150 1080,100 1280,140 1280,150" fill="#77b390" opacity=".15"/>
+      <polygon points="0,150 260,120 520,152 780,108 1020,152 1280,124 1280,150" fill="#e0563a" opacity=".10"/>
+    </svg>
+    <div class="grow" style="justify-content:center">
+      <span class="kicker">立项汇报 · PROJECT PITCH<span class="seal-tag">山海拾遗</span></span>
+      <h1 class="display">山海拾遗</h1>
+      <p class="lede">《山海经》知识图谱 × 可交互神话地图</p>
+      <p class="lede" style="margin-top:8px;color:var(--gold-l);font-family:'Kaiti SC','KaiTi',serif;letter-spacing:3px">
+        两千年前的宝可梦图鉴，今天能玩了。</p>
+      <div class="badges">
+        <span class="chip pop" style="--d:.3s"><span class="dot"></span>3.1 万字 · 18 篇全量</span>
+        <span class="chip pop" style="--d:.42s"><span class="dot"></span>7 类实体 · 8 类关系</span>
+        <span class="chip pop" style="--d:.54s"><span class="dot"></span>100% 原文引文锚点</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;margin-top:30px">
+        <span class="seal pop" style="--d:.66s">潘雨萱</span>
+        <span style="font-size:15px;letter-spacing:2px;color:var(--body)">汇报人 潘雨萱 · 期末等你入队</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 开场猜题 -->
+  <section class="page" data-title="开场猜题">
+    <span class="kicker">开 场 · 猜 一 猜<span class="seal-tag">举手投票</span></span>
+    <h2 class="title">哪种神兽一出现，天下就<em>大旱</em>？</h2>
+    <div class="grow">
+      <div class="quizwrap" id="quizwrap">
+        <div class="quiz">
+          <div class="card b opt pop" style="--d:.15s"><span class="abc">A</span><div class="zi">九尾狐</div>
+            <span class="hint">名气最大 · 尾巴最多</span><span class="src">《南山经》· 青丘之山</span></div>
+          <div class="card r opt right pop" style="--d:.3s"><span class="abc">B</span><div class="zi">肥遗</div>
+            <span class="hint">名字听着就很干</span><span class="src">《西山经》· 太华之山</span></div>
+          <div class="card g opt pop" style="--d:.45s"><span class="abc">C</span><div class="zi">陆吾</div>
+            <span class="hint">昆仑山神 · 虎身九尾</span><span class="src">《西山经》· 昆仑之丘</span></div>
+        </div>
+        <div class="stamp">
+          <span class="seal">正是肥遗</span>
+          <div class="line">「有蛇焉，名曰肥遗，六足四翼，<span style="color:var(--red)">见则天下大旱</span>。」——《西山经 · 太华之山》
+            <small>举手投完票——这个答案，在第 5 页的图谱里一秒查到。</small></div>
+        </div>
+        <button class="btn ghost" onclick="document.getElementById('quizwrap').classList.add('revealed')">先举手，再揭晓</button>
+        <p class="funfact">顺带一提：<b>陆吾</b>也长着九条尾巴（虎身、九尾、人面虎爪），但司昆仑、不管天气——大旱另有其人。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 项目简介 -->
+  <section class="page" data-title="项目简介">
+    <span class="kicker">项 目 简 介</span>
+    <h2 class="title">把 3.1 万字的《山海经》，<br>做成一个<em>可玩的知识宇宙</em>。</h2>
+    <div class="grow">
+      <div class="grid3">
+        <div class="card b"><span class="tag">红利一 · 全书可全量</span>
+          <h3>一本做完</h3><p>《山海经》18 篇约 3.1 万字，《史记》57.7 万字只能抽样，山海经可以全量；LLM 全量处理成本百元级，一学期装得下。</p></div>
+        <div class="card y"><span class="tag">红利二 · 句式模板化</span>
+          <h3>规则先行</h3><p>「又东三百里」「其状如 A 而 B，食之已 D」——主干抽取规则先行，LLM 只兜底长难句，精度可验证、可复现。</p></div>
+        <div class="card r"><span class="tag">红利三 · 三类特色边</span>
+          <h3>别人没有</h3><p>形态母题、功效、见则征兆——本站条目卡的「特色边」区块就是它们的样子，母题网络与灾异网络由它生长。</p></div>
+      </div>
+      <div class="deli">
+        <div><b>学期末三件成品</b><i>壹</i>网站：阅读器 + 神话地图 + 三个分析视图</div>
+        <div><b>&nbsp;</b><i>贰</i>《山海经》结构化开放数据集 v1.0（含数据字典）</div>
+        <div><b>&nbsp;</b><i>叁</i>评测短文：规则 + LLM 混合抽取的量化评测</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 真站演示 -->
+  <section class="page" data-title="真站演示">
+    <span class="kicker">LIVE DEMO · 不止是效果图</span>
+    <h2 class="title">真站已经上线，<em>现在就能点</em></h2>
+    <div class="grow">
+      <div class="grid3">
+        <div class="card r"><span class="tag">壹</span><h3>交互阅读器</h3>
+          <p>原文 / 今译 / 细读三层，明清刻本古图默认展示；检索框输入「大旱」，肥遗应声而出。</p></div>
+        <div class="card g"><span class="tag">贰</span><h3>水墨关系图</h3>
+          <p>节点可拖可缩，锚点链接可分享；「循线再读」沿关系跳转，如循水溯源。</p></div>
+        <div class="card y"><span class="tag">叁</span><h3>万物索引</h3>
+          <p>32 则条目按山岳 / 水域 / 异兽 / 草木 / 神话人物过滤，点击读文，古图与今象对照。</p></div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;margin-top:26px;flex-wrap:wrap">
+        <a class="btn" id="site-link" href="index.html" target="_blank">现场打开山海拾遗 <small>自动跳转 · 无需网络</small></a>
+        <span style="font-size:14px;color:var(--body)">教室翻车兜底：第 5 页图谱问答、第 10 页造兽工坊，页内可玩。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 图谱问答 -->
+  <section class="page" data-title="图谱问答">
+    <span class="kicker">LIVE DEMO · 问 它 问 题</span>
+    <h2 class="title">同一份数据，<em>既能读 · 也能问</em></h2>
+    <div class="grow">
+      <div class="qwrap">
+        <div class="qpanel">
+          <h4>预 设 查 询</h4>
+          <button class="q-btn pop" style="--d:.15s" data-q="1" onclick="graphQuery(1,this)">哪些神兽「见则天下大旱」？<span class="q-tag">跨卷查询 · 南山经之外</span></button>
+          <button class="q-btn pop" style="--d:.28s" data-q="2" onclick="graphQuery(2,this)">招摇之山出产什么？<span class="q-tag">邻域展开 · 一跳查询</span></button>
+          <button class="q-btn ghostb" onclick="graphQuery(0,this)">自然语言问答<span class="q-tag">期末目标 · 敬请期待</span></button>
+          <div class="q-legend">
+            <span><i></i>位于（山系—山）</span><span><i></i>出产（山—物）</span>
+            <span><i class="d"></i>功效（食之/佩之）</span><span><i class="d" style="border-color:var(--red)"></i>征兆（见则）</span>
+            <span><i class="d" style="border-color:var(--blue)"></i>水系（出/注于）</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--dim);line-height:1.8">现场可去真站搜索同样的词——第 4 页按钮直达，数据同源。</p>
+        </div>
+        <div class="abox">
+          <span class="a-k">答 案</span>
+          <div class="a-t" id="a-t">点左边任意一个问题。<small>同一份图谱数据，既能读，也能问。</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 三条特色边 -->
+  <section class="page" data-title="三条特色边">
+    <span class="kicker">核 心 创 新 · 特 色 关 系 层<span class="seal-tag">已有数字化均无</span></span>
+    <h2 class="title">三类<em>别人没有</em>的关系层</h2>
+    <div class="grow">
+      <div class="grid3">
+        <div class="card b"><span class="tag">形态母题边</span>
+          <div class="quote">「其状如狐而九尾，其音如婴儿」</div>
+          <div class="who2">九尾狐 · 《南山经》青丘之山</div>
+          <div class="why">异兽 = 动物部件 + 数字 + 声音的拼接。母题可统计：哪些部件常一起出现？哪类母题偏爱哪一经？</div>
+          <div class="also"><span>同款：九尾 · 陆吾</span><span>人面 · 赤鱬</span><span>鸟首 · 旋龟</span></div></div>
+        <div class="card r"><span class="tag">功效边</span>
+          <div class="quote">「食之善走」「佩之不迷」</div>
+          <div class="who2">狌狌 / 迷榖 · 招摇之山</div>
+          <div class="why">一张上古「物—病—愿」观念网络：古人怕什么病、盼什么运，全写在吃什么佩什么里。</div>
+          <div class="also"><span>迷榖 · 佩之不迷</span><span>鹿蜀 · 佩之宜子孙</span><span>旋龟 · 佩之不聋</span></div></div>
+        <div class="card y"><span class="tag">见则征兆边</span>
+          <div class="quote">「见则天下大旱」</div>
+          <div class="who2">肥遗 · 《西山经》太华之山</div>
+          <div class="why">灾异征兆网络：方位 × 灾异类型可直接检验——大旱的兽、大水的兽，住在书里的不同方向。</div>
+          <div class="also"><span>无记录也是信息</span><span>缺失即数据</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 学期计划 -->
+  <section class="page" data-title="学期计划">
+    <span class="kicker">怎 么 做 完 · 一 学 期</span>
+    <h2 class="title">两个课程节点，<em>三件成品</em></h2>
+    <div class="grow">
+      <div class="gantt">
+        <div class="flag" style="left:50%"><i>期中检查</i></div>
+        <div class="flag" style="left:93%"><i>期末验收</i></div>
+        <div class="row"><div class="lb">阅读器</div>
+          <div class="track"><div class="bar b-blue" style="left:0;width:17%">第一辑已上线</div><div class="bar b2 b-blue" style="left:17%;width:33%">切换全量数据驱动</div></div></div>
+        <div class="row"><div class="lb">抽取管线</div>
+          <div class="track"><div class="bar b-green" style="left:0;width:50%">规则+LLM ·《南山经》全量 · 校验报告</div><div class="bar b2 b-green" style="left:50%;width:43%">五藏山经全量 + 海外大荒节选</div></div></div>
+        <div class="row"><div class="lb">地图分析</div>
+          <div class="track"><div class="bar b-red" style="left:50%;width:43%">叙事层地图 · 母题/灾异/物病视图 · 数据集 v1.0 · 评测短文</div></div></div>
+      </div>
+    </div>
+    <p class="note">范围写死：<b>期中 = 图谱 + 阅读器；期末 = + 地图 + 分析视图</b>。止损线：抽取抽样精度 &lt; 85% 即收缩范围——规则为主、LLM 只啃疑难句，保证期末一定有完整交付。</p>
+  </section>
+
+  <!-- 8 任务分工（移植旧版抽卡风） -->
+  <section class="page" data-title="任务分工">
+    <span class="kicker">任务分工 · 四个位置<span class="seal-tag">虚位以待</span></span>
+    <div class="job-row">
+      <div class="job-card pop" style="--d:.15s">
+        <span class="j-rarity">SSR</span>
+        <div class="j-top"><div class="j-icon">典</div><h3>文献考据官<small>SOUL OF THE ATLAS</small></h3></div>
+        <div class="j-duty">① 对照袁珂《山海经校注》逐条复核抽取结果，标注对错与依据；② 收集郭璞注、郝懿行疏中的异文，为疑难句建「存疑档案」并组织裁决；③ 维护实体清单：定名、定类、合并异写（如狌狌/猩猩）；④ 期末执笔《校验报告》：抽样精度与典型错误类型。<b>你决定「狌狌到底算不算见过大旱」——图谱质量的灵魂岗位。</b></div>
+        <div class="j-meta"><span>每周投入 · <b>约 3 小时</b></span><span>技能门槛 · <b>零代码，会读古文即可</b></span><span>期末收获 · <b>署名「考据与标注」</b></span></div>
+      </div>
+      <div class="job-card pop" style="--d:.3s">
+        <span class="j-rarity sr">SR</span>
+        <div class="j-top"><div class="j-icon">畫</div><h3>神话美术师<small>VISUAL DESIGN</small></h3></div>
+        <div class="j-duty">① 从公版明清刻本（《山海经图》《古今图书集成》等）挑选神兽插图，逐张登记出处；② 制定档案卡与地图的美术规范：配色、边框、题签样式；③ 对版画风神兽图提修改意见并参与定稿；④ 期末编成《图像志手册》：每只神兽的古图对照页。<b>给神话世界「定长相」。</b></div>
+        <div class="j-meta"><span>每周投入 · <b>约 2 小时</b></span><span>技能门槛 · <b>零代码，会挑图会排版</b></span><span>期末收获 · <b>署名「视觉设计」+作品集页</b></span></div>
+      </div>
+      <div class="job-card pop" style="--d:.45s">
+        <span class="j-rarity sr">SR</span>
+        <div class="j-top"><div class="j-icon">工</div><h3>前端召唤师<small>ASSEMBLY &amp; QA</small></h3></div>
+        <div class="j-duty">① 把 JSON 数据装配成页面：阅读器、地图、图谱三个视图的联调与验收；② 管理版本：每次改动记 changelog，发布上线；③ 按验收单逐条过交互：点查、跳转、查询、兜底截图；④ 代码由 AI 代工为主——<b>你负责提需求、验收、串场，不必从零写。</b>本次汇报网页就是范例。</div>
+        <div class="j-meta"><span>每周投入 · <b>约 3 小时</b></span><span>技能门槛 · <b>轻代码，愿意学即可</b></span><span>期末收获 · <b>署名「前端工程」+全栈作品</b></span></div>
+      </div>
+      <div class="job-card pop" style="--d:.6s">
+        <span class="j-rarity sr">SR</span>
+        <div class="j-top"><div class="j-icon">筹</div><h3>统计分析师<small>QUANT MYTHOLOGY</small></h3></div>
+        <div class="j-duty">① 基于图谱做量化分析：形态母题的频次与共现、方位×灾异分布、「物-病」功效网络；② 设计统计口径与图表规范，产出三个分析视图的数据稿；③ 期末报告主笔：把数字讲成上古世界的故事；④ 分析有加深空间，<b>可延伸为可署名的小论文初稿</b>（量化神话学方向）。</div>
+        <div class="j-meta"><span>每周投入 · <b>约 3 小时</b></span><span>技能门槛 · <b>统计课基础</b></span><span>期末收获 · <b>量化分析章节署名</b></span></div>
+      </div>
+    </div>
+    <div class="gain-strip">
+      <span class="cap">入队即得</span>
+      <span class="chip pop" style="--d:.75s"><span class="dot"></span>上线作品（网站 + 数据集）</span>
+      <span class="chip pop" style="--d:.85s"><span class="dot"></span>实体级署名致谢</span>
+      <span class="chip pop" style="--d:.95s"><span class="dot"></span>工程由 AI 代工，你只管验收</span>
+      <span class="cap" style="color:var(--dim)">—— 名额 3–5 人</span>
+    </div>
+  </section>
+
+  <!-- 9 质量红线 -->
+  <section class="page" data-title="质量红线">
+    <span class="kicker">学 术 纪 律</span>
+    <h2 class="title">我们给质量立了<em>五条红线</em></h2>
+    <div class="grow rules">
+      <div class="rrow"><span class="no">壹</span>展示层禁止生僻字方块<small>校验脚本强制，违者构建失败</small></div>
+      <div class="rrow"><span class="no">贰</span>引文改字必须留痕<small>底本用字写进条目备注</small></div>
+      <div class="rrow"><span class="no">叁</span>传说功效不作事实陈述<small>一律带「文本记载」框架</small></div>
+      <div class="rrow"><span class="no">肆</span>古图与 AI 图永不混排<small>AI 图必须附文字依据</small></div>
+      <div class="rrow"><span class="no">伍</span>原文数字不换算不复原<small>里距 / 数量原样保留</small></div>
+    </div>
+    <p class="note">老师问「AI 会不会瞎编」——现场跑一遍校验脚本，全绿，比说十条都硬。</p>
+  </section>
+
+  <!-- 10 造兽工坊 -->
+  <section class="page" data-title="造兽工坊">
+    <span class="kicker">互 动 · 造 兽 工 坊<span class="seal-tag">人人可玩</span></span>
+    <h2 class="title">造兽填空——<em>古人就是这么拼兽的</em></h2>
+    <div class="grow">
+      <div class="mixline">
+        <span>有兽焉，其状如</span><span class="slot" id="s-body"></span>
+        <span>而</span><span class="slot" id="s-part"></span>
+        <span>，其音如</span><span class="slot" id="s-sound"></span>
+        <span>，名曰</span><input class="mixname" id="m-name" maxlength="6" value="未名兽">
+        <span>，</span><span class="slot" id="s-mode"></span>
+        <span class="slot" id="s-effect"></span><span>。</span>
+      </div>
+      <div class="mixout">
+        <div class="sentence" id="m-sentence" aria-live="polite"></div>
+        <div class="srcrow" id="m-src"></div>
+        <div class="mixbtns">
+          <button id="m-roll">🎲 随机掷一只</button>
+          <button class="ghost" id="m-reset">↺ 复原</button>
+          <span style="align-self:center;font-size:13.5px;color:var(--dim)">—— 这就是我们图谱里的「形态母题边」</span>
+        </div>
+      </div>
+    </div>
+    <p class="note">拼出来的新兽经文里并没有——但每个部件都真实出自本站 32 则条目（形态部件 32 个 · 功效 9 条 · 征兆 1 条），全量版本约十倍于此。</p>
+  </section>
+
+  <!-- 11 收尾 -->
+  <section class="page end" data-title="收尾">
+    <svg class="mtn" viewBox="0 0 1280 150" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="0,150 200,60 380,132 560,44 760,138 940,72 1120,140 1280,90 1280,150" fill="#74a9cf" opacity=".12"/>
+      <polygon points="0,150 240,100 460,148 700,84 920,150 1120,110 1280,142 1280,150" fill="#77b390" opacity=".14"/>
+    </svg>
+    <span class="kicker">收 尾</span>
+    <div class="grow" style="align-items:center;text-align:center">
+      <div class="big">会造神兽的，来。</div>
+      <p class="notion">今天看到的阅读器、图谱问答与造兽工坊——不是概念图，是已经上线的雏形。</p>
+      <div class="gets">
+        <div><b>作 品</b>可写进简历的在线网站</div>
+        <div><b>数 据</b>开放数据集 · 开放代码</div>
+        <div><b>署 名</b>实体级署名 · 页脚致谢</div>
+      </div>
+      <div class="fin">
+        <span class="seal">潘雨萱</span>
+        <small>山海拾遗 · 立项汇报 · 谢谢各位</small>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="hud">
+  <button id="prev" aria-label="上一页">‹</button>
+  <span id="pt">封面</span>
+  <span id="pn">01 / 11</span>
+  <button id="next" aria-label="下一页">›</button>
+</div>
+
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll(".page"));
+  var cur=0, pnum=document.getElementById("pn"), ptitle=document.getElementById("pt");
+  function pad(n){return (n<10?"0":"")+n;}
+  function show(i){
+    if(i<0||i>=pages.length)return;
+    pages[cur].classList.remove("on");
+    cur=i; pages[cur].classList.add("on");
+    pnum.textContent=pad(cur+1)+" / "+pad(pages.length);
+    ptitle.textContent=pages[cur].getAttribute("data-title")||"";
+    try{history.replaceState(null,"","#p"+(cur+1));}catch(e){}
+  }
+  function fit(){
+    var s=Math.min(window.innerWidth/1280, window.innerHeight/720);
+    document.getElementById("stage").style.transform="scale("+s+")";
+  }
+  document.getElementById("prev").onclick=function(){show(cur-1);};
+  document.getElementById("next").onclick=function(){show(cur+1);};
+  document.addEventListener("keydown",function(e){
+    if(e.target&&/input|textarea/i.test(e.target.tagName))return;
+    if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();show(cur+1);}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();show(cur-1);}
+    else if(e.key==="Home"){show(0);}
+    else if(e.key==="End"){show(pages.length-1);}
+    else if(e.key==="f"||e.key==="F"){
+      if(document.fullscreenElement)document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+  var wheelLock=0;
+  window.addEventListener("wheel",function(e){
+    var now=Date.now();
+    if(now-wheelLock<650)return;
+    if(Math.abs(e.deltaY)<12&&Math.abs(e.deltaX)<12)return;
+    wheelLock=now;
+    if(e.deltaY>0||e.deltaX>0)show(cur+1);else show(cur-1);
+  },{passive:true});
+  window.addEventListener("resize",fit);
+  fit();
+  var h=parseInt((location.hash||"").replace("#p",""),10);
+  show(!isNaN(h)&&h>=1&&h<=pages.length?h-1:0);
+
+  /* 图谱问答（数据与真站同源） */
+  var ANSWERS={
+    1:'查到 <b>1</b> 条 —— <b>肥遗</b>（西山经 · 太华之山）：六足四翼，见则天下大旱。<small>正是开场那道题的谜底 —— 跨卷关联查询。</small>',
+    2:'查到 <b>6</b> 种出产 —— 桂 · 金玉 · 祝余 · 迷榖 · <b>狌狌</b> · 育沛（丽麂水中）。<small>一跳邻域展开，山—物—功效一次带出。</small>',
+    0:'自然语言问答是期末目标。<small>期末它会长在本站里——今天先用预设查询过瘾。</small>'
+  };
+  window.graphQuery=function(n,btn){
+    var bs=document.querySelectorAll(".q-btn");
+    for(var i=0;i<bs.length;i++)bs[i].classList.remove("hot");
+    if(btn)btn.classList.add("hot");
+    var box=document.getElementById("a-t");
+    box.style.opacity=0;
+    setTimeout(function(){
+      box.innerHTML=ANSWERS[n];
+      box.style.transition="opacity .4s";
+      box.style.opacity=1;
+    },140);
+  };
+
+  /* 造兽工坊 */
+  var BODIES=[{t:"禺",f:"狌狌"},{t:"马",f:"鹿蜀"},{t:"龟",f:"旋龟"},{t:"狐",f:"九尾狐"},{t:"鸠",f:"灌灌"},{t:"鱼",f:"赤鱬"},{t:"乌",f:"精卫"},{t:"蛇",f:"肥遗"}];
+  var PARTS=[{t:"白耳",f:"狌狌"},{t:"九尾",f:"九尾狐"},{t:"鸟首",f:"旋龟"},{t:"虺尾",f:"旋龟"},{t:"人面",f:"赤鱬"},{t:"虎纹",f:"鹿蜀"},{t:"六足",f:"肥遗"},{t:"四翼",f:"肥遗"},{t:"文首",f:"精卫"}];
+  var SOUNDS=[{t:"婴儿",f:"九尾狐"},{t:"歌谣",f:"鹿蜀"},{t:"判木",f:"旋龟"},{t:"鸳鸯",f:"赤鱬"},{t:"呼呵",f:"灌灌"}];
+  var EFFECTS=[{t:"善走",f:"狌狌"},{t:"不饥",f:"祝余"},{t:"不蛊",f:"九尾狐"},{t:"不疥",f:"赤鱬"},{t:"不迷",f:"迷榖"},{t:"不惑",f:"灌灌"},{t:"不聋",f:"旋龟"},{t:"宜子孙",f:"鹿蜀"},{t:"无瘕疾",f:"育沛·丽麂水"}];
+  var MODES=["食之","佩之"];
+  var st={body:BODIES[3],part:PARTS[0],sound:SOUNDS[0],mode:"佩之",effect:EFFECTS[4]};
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function slot(id,items,key){
+    var box=document.getElementById(id);box.innerHTML="";
+    items.forEach(function(it){
+      var b=document.createElement("button");b.type="button";b.textContent=it.t;
+      b.className=st[key].t===it.t?"on":"";
+      b.onclick=function(){st[key]=it;render();};
+      box.appendChild(b);
+    });
+  }
+  function render(){
+    slot("s-body",BODIES,"body");slot("s-part",PARTS,"part");
+    slot("s-sound",SOUNDS,"sound");slot("s-effect",EFFECTS,"effect");
+    var mb=document.getElementById("s-mode");mb.innerHTML="";
+    MODES.forEach(function(m){
+      var b=document.createElement("button");b.type="button";b.textContent=m;
+      b.className=st.mode===m?"on":"";
+      b.onclick=function(){st.mode=m;render();};
+      mb.appendChild(b);
+    });
+    var nm=document.getElementById("m-name").value||"未名兽";
+    document.getElementById("m-sentence").innerHTML=
+      "有兽焉，其状如<em>"+st.body.t+"</em>而<em>"+st.part.t+"</em>，其音如<em>"+st.sound.t+
+      "</em>，名曰<em>"+nm+"</em>，<em>"+st.mode+st.effect.t+"</em>。";
+    var src=[{l:"状如"+st.body.t,p:st.body},{l:st.part.t,p:st.part},{l:"音如"+st.sound.t,p:st.sound},{l:st.mode+st.effect.t,p:st.effect}];
+    document.getElementById("m-src").innerHTML=src.map(function(x){return "<span>"+x.l+" ← "+x.p.f+"</span>";}).join("");
+  }
+  document.getElementById("m-roll").onclick=function(){
+    st.body=pick(BODIES);st.part=pick(PARTS);st.sound=pick(SOUNDS);
+    st.mode=pick(MODES);st.effect=pick(EFFECTS);render();
+  };
+  document.getElementById("m-reset").onclick=function(){
+    st={body:BODIES[3],part:PARTS[0],sound:SOUNDS[0],mode:"佩之",effect:EFFECTS[4]};render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>
